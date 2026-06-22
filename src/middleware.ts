@@ -1,7 +1,14 @@
 import createMiddleware from 'next-intl/middleware';
+import type { NextRequest } from 'next/server';
 import { routing } from './i18n/routing';
+import { applyAliasNoindex } from './lib/seo/alias-noindex';
 
-export default createMiddleware(routing);
+const handleI18nRouting = createMiddleware(routing);
+
+export default function middleware(request: NextRequest) {
+  const response = handleI18nRouting(request);
+  return applyAliasNoindex(response, request.headers.get('host'));
+}
 
 export const config = {
   matcher: [
